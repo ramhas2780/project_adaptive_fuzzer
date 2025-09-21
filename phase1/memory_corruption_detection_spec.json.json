@@ -1,0 +1,263 @@
+{
+  "detection_engine": {
+    "description": "Hochperformante Echtzeit-Erkennung von Memory Corruption Vulnerabilities",
+    "architecture": "Multi-layered Detection mit Hardware- und Software-Instrumentierung",
+    "detection_techniques": {
+      "static_analysis": {
+        "description": "Compile-time Analyse für potentielle Memory Safety Violations",
+        "methods": [
+          "LLVM-based taint analysis",
+          "Control flow graph analysis",
+          "Data flow analysis",
+          "Points-to analysis for aliasing"
+        ],
+        "tools_integration": [
+          "Clang Static Analyzer",
+          "LLVM MemorySSA",
+          "SVF (Static Value-Flow Analysis)",
+          "Infer by Facebook"
+        ]
+      },
+      "dynamic_analysis": {
+        "description": "Runtime-Erkennung während der Fuzzing-Ausführung",
+        "sanitizers": {
+          "address_sanitizer": {
+            "capabilities": [
+              "Heap buffer overflow/underflow",
+              "Stack buffer overflow/underflow",
+              "Use-after-free detection",
+              "Double-free detection",
+              "Memory leak detection"
+            ],
+            "configuration": {
+              "compiler_flags": [
+                "-fsanitize=address",
+                "-fno-omit-frame-pointer"
+              ],
+              "runtime_options": {
+                "ASAN_OPTIONS": "detect_stack_use_after_return=1:check_initialization_order=1:strict_init_order=1"
+              },
+              "performance_overhead": "2x CPU, 2-3x memory"
+            }
+          },
+          "memory_sanitizer": {
+            "purpose": "Uninitialized memory reads detection",
+            "compiler_flags": [
+              "-fsanitize=memory",
+              "-fno-omit-frame-pointer"
+            ],
+            "integration": "LLVM-based instrumentation"
+          },
+          "undefined_behavior_sanitizer": {
+            "detects": [
+              "Integer overflow",
+              "Null pointer dereference",
+              "Invalid type casting",
+              "Array bounds violations"
+            ],
+            "compiler_flags": [
+              "-fsanitize=undefined"
+            ]
+          }
+        }
+      },
+      "hybrid_analysis": {
+        "description": "Kombination aus statischer und dynamischer Analyse",
+        "approach": "Guided symbolic execution mit concrete execution feedback",
+        "implementation": {
+          "symbolic_execution": "KLEE-based path exploration",
+          "concolic_testing": "SAGE-style constraint solving",
+          "path_merging": "Smart state merging für Skalierbarkeit"
+        }
+      }
+    }
+  },
+  "vulnerability_types": {
+    "use_after_free": {
+      "description": "Zugriff auf freigegebenen Speicher",
+      "detection_strategy": {
+        "allocation_tracking": {
+          "method": "Shadow memory mapping für allocation metadata",
+          "data_structure": "Red-black tree für efficient lookup",
+          "metadata": [
+            "allocation_timestamp",
+            "size",
+            "stack_trace",
+            "free_timestamp"
+          ]
+        },
+        "access_validation": {
+          "instrumentation": "Every memory access checked against shadow memory",
+          "optimization": "Hardware breakpoints für hot paths",
+          "false_positive_reduction": "Temporal locality analysis"
+        },
+        "advanced_techniques": {
+          "delayed_free": "Quarantine freed memory für delayed reuse",
+          "poisoning": "Fill freed memory with detectable patterns",
+          "stack_trace_preservation": "Maintain allocation/free call stacks"
+        }
+      },
+      "classification": {
+        "severity_levels": [
+          "Critical",
+          "High",
+          "Medium"
+        ],
+        "exploitability_factors": [
+          "Control of freed object content",
+          "Predictable reallocation patterns",
+          "Virtual function table corruption potential"
+        ]
+      }
+    },
+    "buffer_overflow": {
+      "description": "Schreibzugriffe außerhalb der Puffergrenzen",
+      "detection_types": {
+        "stack_overflow": {
+          "techniques": [
+            "Stack canaries (GCC/Clang)",
+            "Shadow stack implementation",
+            "Control flow integrity checks",
+            "Return address validation"
+          ],
+          "implementation": {
+            "canary_generation": "Random values per stack frame",
+            "canary_validation": "Before function return",
+            "shadow_stack": "Parallel stack für return addresses"
+          }
+        },
+        "heap_overflow": {
+          "techniques": [
+            "Heap metadata protection",
+            "Redzones around allocations",
+            "Heap layout randomization",
+            "Chunk header validation"
+          ],
+          "redzone_implementation": {
+            "size": "Configurable (default 16 bytes)",
+            "pattern": "Magic values für detection",
+            "validation": "On free() and periodic checks"
+          }
+        }
+      },
+      "advanced_detection": {
+        "bounds_checking": {
+          "compile_time": "Static analysis für array bounds",
+          "runtime": "Dynamic bounds checking instrumentation",
+          "optimization": "Eliminate redundant checks"
+        },
+        "pointer_provenance": {
+          "capability_model": "Tagged pointers with bounds information",
+          "hardware_support": "ARM Pointer Authentication, Intel MPX",
+          "software_emulation": "Software-based bounds tracking"
+        }
+      }
+    },
+    "double_free": {
+      "description": "Mehrfache Freigabe desselben Speicherbereichs",
+      "detection_mechanism": {
+        "allocation_state_tracking": {
+          "states": [
+            "ALLOCATED",
+            "FREED",
+            "REUSED"
+          ],
+          "transition_validation": "State machine für valid transitions",
+          "metadata_preservation": "Keep allocation info after free"
+        },
+        "free_list_protection": {
+          "heap_consistency": "Validate heap metadata integrity",
+          "double_free_detection": "Check if pointer already in free list",
+          "corruption_detection": "Detect heap structure corruption"
+        }
+      }
+    },
+    "null_pointer_dereference": {
+      "description": "Zugriff über NULL-Pointer",
+      "detection_approaches": {
+        "static_detection": [
+          "Data flow analysis für NULL assignments",
+          "Path-sensitive analysis",
+          "Inter-procedural analysis"
+        ],
+        "dynamic_detection": [
+          "Hardware-based (memory protection)",
+          "Software instrumentation",
+          "Virtual memory tricks"
+        ]
+      }
+    }
+  },
+  "integration_with_fuzzing": {
+    "real_time_monitoring": {
+      "description": "Integration in Fuzzing-Loop für sofortige Detection",
+      "implementation": {
+        "instrumentation_level": "Function-level and basic-block-level",
+        "performance_optimization": [
+          "Sampling-based monitoring",
+          "Adaptive instrumentation density",
+          "Hot path optimization"
+        ],
+        "crash_classification": {
+          "automatic_triage": "ML-based crash classification",
+          "severity_assessment": "CVSS-based scoring",
+          "exploitability_analysis": "Automatic exploit generation attempt"
+        }
+      }
+    },
+    "feedback_loop": {
+      "description": "Memory corruption findings feed back into fuzzing strategy",
+      "mechanisms": [
+        "Increase mutation intensity around vulnerable code",
+        "Prioritize inputs causing memory anomalies",
+        "Focus on specific memory operation patterns",
+        "Guide symbolic execution towards vulnerable paths"
+      ]
+    },
+    "reporting_system": {
+      "crash_reports": {
+        "information_included": [
+          "Stack trace at crash point",
+          "Memory layout at crash",
+          "Input that triggered the crash",
+          "Vulnerability classification",
+          "Reproduction instructions"
+        ],
+        "deduplication": {
+          "stack_trace_hashing": "Fuzzy matching für similar crashes",
+          "input_minimization": "Reduce input to minimal crashing case",
+          "root_cause_analysis": "Identify underlying vulnerability"
+        }
+      },
+      "metrics_tracking": {
+        "detection_rates": "Vulnerabilities found per hour",
+        "false_positive_rates": "Accuracy of detection methods",
+        "coverage_correlation": "Memory safety vs code coverage",
+        "performance_impact": "Overhead measurements"
+      }
+    }
+  },
+  "optimization_techniques": {
+    "performance_optimizations": {
+      "lazy_initialization": "Initialize instrumentation only when needed",
+      "selective_instrumentation": "Instrument only critical code paths",
+      "hardware_acceleration": {
+        "intel_cet": "Control Flow Enforcement Technology",
+        "arm_pointer_auth": "Pointer Authentication",
+        "intel_mpx": "Memory Protection Extensions (deprecated)",
+        "tagged_memory": "ARM Memory Tagging Extensions"
+      },
+      "compiler_optimizations": [
+        "Dead code elimination for checks",
+        "Constant propagation für bounds",
+        "Loop optimization für repeated checks"
+      ]
+    },
+    "accuracy_improvements": {
+      "context_sensitivity": "Track calling context für precision",
+      "flow_sensitivity": "Consider execution order",
+      "path_sensitivity": "Analyze different execution paths",
+      "field_sensitivity": "Track struct fields separately"
+    }
+  }
+}

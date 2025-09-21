@@ -1,0 +1,225 @@
+{
+  "engines": {
+    "afl_plus_plus": {
+      "description": "High-performance coverage-guided fuzzer mit erweiterten Mutationsstrategien",
+      "version": "4.09c+",
+      "integration_architecture": {
+        "api_interface": {
+          "type": "C API + Shared Memory",
+          "header_files": [
+            "afl-fuzz.h",
+            "afl-common.h",
+            "alloc-inl.h"
+          ],
+          "core_functions": [
+            "afl_custom_init()",
+            "afl_custom_fuzz()",
+            "afl_custom_queue_new_entry()",
+            "afl_custom_splice_optout()"
+          ]
+        },
+        "shared_memory_architecture": {
+          "coverage_map": {
+            "size": "MAP_SIZE (65536 bytes default)",
+            "type": "uint8_t array",
+            "access_method": "__AFL_SHM_ID environment variable"
+          },
+          "bitmap_synchronization": {
+            "method": "SysV shared memory segments",
+            "key_generation": "ftok() mit unique project ID",
+            "access_protection": "Semaphores für Multi-Process Safety"
+          }
+        },
+        "custom_mutators": {
+          "ai_guided_mutator": {
+            "library_name": "libai_mutator.so",
+            "entry_points": [
+              "afl_custom_init",
+              "afl_custom_fuzz",
+              "afl_custom_describe",
+              "afl_custom_post_process"
+            ],
+            "integration_method": "AFL_CUSTOM_MUTATOR_LIBRARY env var"
+          }
+        }
+      },
+      "configuration": {
+        "compilation_flags": [
+          "-fsanitize=fuzzer-no-link",
+          "-fsanitize=address",
+          "-fprofile-instr-generate",
+          "-fcoverage-mapping"
+        ],
+        "runtime_options": {
+          "AFL_CUSTOM_MUTATOR_ONLY": "1",
+          "AFL_DISABLE_TRIM": "1",
+          "AFL_FAST_CAL": "1",
+          "AFL_NO_FORKSRV": "0"
+        }
+      }
+    },
+    "libfuzzer": {
+      "description": "LLVM-basierter In-Process Coverage-guided Fuzzer",
+      "version": "LLVM 14.0+",
+      "integration_architecture": {
+        "llvm_integration": {
+          "instrumentation": "SanitizerCoverage",
+          "compilation": "clang -fsanitize=fuzzer",
+          "runtime": "libclang_rt.fuzzer",
+          "harness_function": "LLVMFuzzerTestOneInput"
+        },
+        "coverage_instrumentation": {
+          "type": "LLVM SanitizerCoverage",
+          "methods": [
+            "edge coverage",
+            "indirect call coverage",
+            "comparison coverage",
+            "dominator tree coverage"
+          ],
+          "callback_functions": [
+            "__sanitizer_cov_trace_pc",
+            "__sanitizer_cov_trace_cmp",
+            "__sanitizer_cov_trace_div"
+          ]
+        },
+        "corpus_management": {
+          "storage": "Directory-based corpus",
+          "format": "Raw binary files",
+          "minimization": "Automatic corpus minimization",
+          "synchronization": "File system based"
+        }
+      },
+      "ai_integration": {
+        "custom_data_flow": {
+          "input_preprocessing": "Neural network-based input transformation",
+          "mutation_guidance": "ML-predicted hotspots",
+          "corpus_prioritization": "AI-based seed ranking"
+        },
+        "libfuzzer_callbacks": {
+          "LLVMFuzzerCustomMutator": "AI-guided mutation function",
+          "LLVMFuzzerCustomCrossOver": "Neural network crossover"
+        }
+      }
+    },
+    "angora": {
+      "description": "Gradient-descent-basierter Constraint-solving Fuzzer",
+      "version": "1.2.2+",
+      "integration_architecture": {
+        "constraint_solving": {
+          "method": "Gradient descent optimization",
+          "taint_tracking": "LLVM-based byte-level taint analysis",
+          "objective_function": "f(x) minimization via numerical differentiation"
+        },
+        "compilation_pipeline": {
+          "taint_mode": "Clang with -fsanitize=angora-taint",
+          "fast_mode": "Clang with -fsanitize=angora-fast",
+          "track_mode": "LLVM pass insertion for tracking"
+        },
+        "gradient_descent": {
+          "algorithm": "Modified SGD with adaptive step size",
+          "numerical_differentiation": "Finite difference approximation",
+          "constraint_types": [
+            "arithmetic constraints",
+            "string comparisons",
+            "checksum validations",
+            "length constraints"
+          ]
+        }
+      },
+      "ai_enhancement": {
+        "gradient_optimization": {
+          "neural_gradient_estimator": "Deep learning-based gradient prediction",
+          "adaptive_step_scheduling": "RL-based step size optimization",
+          "constraint_classification": "ML-based constraint type detection"
+        }
+      }
+    }
+  },
+  "orchestrator": {
+    "architecture": "Event-driven microservice architecture",
+    "components": {
+      "engine_manager": {
+        "responsibilities": [
+          "Engine lifecycle management",
+          "Resource allocation per engine",
+          "Health monitoring",
+          "Crash recovery"
+        ],
+        "design_patterns": [
+          "Factory Pattern",
+          "Observer Pattern",
+          "Command Pattern"
+        ]
+      },
+      "scheduling_coordinator": {
+        "responsibilities": [
+          "Workload distribution",
+          "Engine selection algorithms",
+          "Load balancing",
+          "Priority management"
+        ],
+        "algorithms": [
+          "Round-robin scheduling",
+          "Priority-based scheduling",
+          "ML-guided engine selection",
+          "Adaptive load balancing"
+        ]
+      },
+      "shared_memory_manager": {
+        "responsibilities": [
+          "Memory pool management",
+          "Inter-process communication",
+          "Coverage data synchronization",
+          "Crash data sharing"
+        ],
+        "implementation": {
+          "technology": "POSIX shared memory + message queues",
+          "data_structures": [
+            "Lock-free ring buffers",
+            "Atomic counters",
+            "Bitmap arrays"
+          ],
+          "synchronization": "Memory barriers + atomic operations"
+        }
+      },
+      "corpus_synchronizer": {
+        "responsibilities": [
+          "Seed distribution",
+          "Corpus deduplication",
+          "Cross-engine seed sharing",
+          "Corpus minimization"
+        ],
+        "strategies": [
+          "Hash-based deduplication",
+          "Coverage-based prioritization",
+          "ML-based seed scoring",
+          "Incremental corpus updates"
+        ]
+      }
+    }
+  },
+  "performance": {
+    "shared_memory": {
+      "coverage_sharing": {
+        "method": "Lock-free atomic operations",
+        "data_structure": "Circular buffer with producer-consumer pattern",
+        "synchronization": "Memory-mapped files mit mmap()"
+      },
+      "crash_data_sharing": {
+        "crash_buffer": "Ring buffer für crash information",
+        "metadata_sharing": "Structured crash reports",
+        "deduplication": "Hash-based crash signature matching"
+      }
+    },
+    "process_communication": {
+      "ipc_mechanism": "Unix domain sockets + shared memory",
+      "message_protocol": "Protocol Buffers für structured communication",
+      "latency_optimization": "Zero-copy message passing where possible"
+    },
+    "resource_management": {
+      "cpu_affinity": "Core pinning für critical processes",
+      "memory_pools": "Pre-allocated memory pools to avoid malloc overhead",
+      "io_optimization": "Async I/O für file operations"
+    }
+  }
+}
